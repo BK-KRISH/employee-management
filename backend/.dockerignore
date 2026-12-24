@@ -1,0 +1,39 @@
+# Environment & secrets
+.env
+.env.*
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python caches & build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Tests & coverage
+tests/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Version control, OS & IDE
+.git/
+.gitignore
+.DS_Store
+.vscode/
+.idea/
+*.log
+
+# Private keys & certificates
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+
+# Docker metadata
+Dockerfile
+.dockerignore
