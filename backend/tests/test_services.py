@@ -898,6 +898,67 @@ class TestServices(unittest.TestCase):
             "Approved with coverage plan",
         )
 
+    def test_manager_personal_leave_isolation_and_admin_review(self) -> None:
+        # Even if mgr1 had reporting_manager_id=mgr2, mgr2 must NOT see or review mgr1's leave
+        self.mgr1.reporting_manager_id = self.mgr2.id
+        self.db.commit()
+        self.db.refresh(self.mgr1)
+
+        leave_svc = LeaveRequestService(self.db)
+
+        # Manager submits personal leave
+        mgr_leave = leave_svc.submit_leave_request(
+            self.mgr1,
+            LeaveRequestCreate(
+                start_date=date(2026, 12, 1),
+                end_date=date(2026, 12, 3),
+                reason="Manager personal leave",
+            ),
+        )
+        self.assertEqual(mgr_leave.status, LeaveStatus.PENDING)
+
+        # Manager lists own personal leave
+        my_leaves, my_total = leave_svc.list_my_leave_requests(self.mgr1)
+        self.assertEqual(my_total, 1)
+        self.assertEqual(my_leaves[0].id, mgr_leave.id)
+
+        # Another Manager must NOT see mgr1's personal leave in team requests or review it
+        mgr2_team, mgr2_total = leave_svc.list_team_leave_requests(self.mgr2)
+        self.assertEqual(mgr2_total, 0)
+        self.assertEqual(mgr2_team, [])
+        with self.assertRaises(AuthorizationError):
+            leave_svc.get_leave_request(self.mgr2, mgr_leave.id)
+        with self.assertRaises(AuthorizationError):
+            leave_svc.review_leave_request(
+                self.mgr2,
+                mgr_leave.id,
+                decision=LeaveStatus.APPROVED,
+            )
+
+        # Manager cannot self-approve
+        with self.assertRaises(AuthorizationError):
+            leave_svc.review_leave_request(
+                self.mgr1,
+                mgr_leave.id,
+                decision=LeaveStatus.APPROVED,
+            )
+
+        # Admin sees Manager personal leave and approves it
+        all_leaves, all_total = leave_svc.list_all_leave_requests(self.admin)
+        self.assertEqual(all_total, 1)
+        self.assertEqual(all_leaves[0].id, mgr_leave.id)
+        approved = leave_svc.review_leave_request(
+            self.admin,
+            mgr_leave.id,
+            decision=LeaveStatus.APPROVED,
+            review_comment="Approved by Admin",
+        )
+        self.assertEqual(approved.status, LeaveStatus.APPROVED)
+
+        # Manager can cancel eligible personal leave
+        cancelled = leave_svc.cancel_leave_request(self.mgr1, mgr_leave.id)
+        self.assertEqual(cancelled.status, LeaveStatus.CANCELLED)
+
 
 if __name__ == "__main__":
     unittest.main()

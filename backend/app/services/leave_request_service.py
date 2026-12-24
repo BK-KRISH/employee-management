@@ -42,6 +42,7 @@ class LeaveRequestService:
             manager.role == UserRole.MANAGER
             and leave.employee_id != manager.id
             and leave.employee is not None
+            and leave.employee.role == UserRole.EMPLOYEE
             and leave.employee.reporting_manager_id == manager.id
         )
 

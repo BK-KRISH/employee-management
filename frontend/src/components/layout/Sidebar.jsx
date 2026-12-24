@@ -35,6 +35,8 @@ const NAV_BY_ROLE = {
     { to: "/employees", label: "Team Members", icon: Users },
     { to: "/tasks", label: "Tasks", icon: CheckSquare },
     { to: "/leaves", label: "Leave Requests", icon: CalendarCheck2 },
+    { to: "/leaves/apply", label: "Apply Leave", icon: CalendarPlus },
+    { to: "/leaves/my", label: "My Leave Requests", icon: CalendarCheck2 },
     { to: "/activity-logs", label: "Activity History", icon: Activity },
     { to: "/profile", label: "My Profile", icon: UserCircle },
   ],

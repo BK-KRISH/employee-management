@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { AlertCircle, ArrowLeft, CalendarPlus } from "lucide-react";
+import { useAuth } from "../../hooks/useAuth";
 import { useToast } from "../../hooks/useToast";
 import { leaveService } from "../../services/leaveService";
 import { extractApiErrorMessage } from "../../utils/errors";
@@ -10,7 +11,9 @@ import { Input } from "../../components/ui/Input";
 
 export function ApplyLeavePage() {
   const navigate = useNavigate();
+  const { role } = useAuth();
   const toast = useToast();
+  const myLeavesPath = role === "manager" ? "/leaves/my" : "/leaves";
 
   const [form, setForm] = useState({
     start_date: "",
@@ -55,7 +58,7 @@ export function ApplyLeavePage() {
         reason: form.reason.trim(),
       });
       toast.success("Leave request submitted successfully.");
-      navigate("/leaves", { replace: true });
+      navigate(myLeavesPath, { replace: true });
     } catch (error) {
       setServerError(
         extractApiErrorMessage(error, "Failed to submit leave request.")
@@ -69,7 +72,7 @@ export function ApplyLeavePage() {
     <div className="mx-auto max-w-2xl space-y-6">
       <div>
         <Link
-          to="/leaves"
+          to={myLeavesPath}
           className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
@@ -145,7 +148,7 @@ export function ApplyLeavePage() {
             <div className="flex items-center justify-end gap-3 border-t border-slate-100 pt-4">
               <Button
                 variant="secondary"
-                onClick={() => navigate("/leaves")}
+                onClick={() => navigate(myLeavesPath)}
                 disabled={isSubmitting}
               >
                 Cancel

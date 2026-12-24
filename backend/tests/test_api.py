@@ -862,6 +862,57 @@ class TestAPIIntegration(unittest.TestCase):
         self.assertEqual(cancel_resp.status_code, 200)
         self.assertEqual(cancel_resp.json()["status"], "cancelled")
 
+        # Manager submits personal leave; only Admin can approve; other Manager cannot see/review
+        mgr_leave_resp = self.client.post(
+            "/api/v1/leaves",
+            json={
+                "start_date": "2026-12-10",
+                "end_date": "2026-12-12",
+                "reason": "Manager conference travel",
+            },
+            headers=self._auth_headers(mgr1_tok),
+        )
+        self.assertEqual(mgr_leave_resp.status_code, 201)
+        mgr_leave_id = mgr_leave_resp.json()["id"]
+
+        mgr1_my = self.client.get("/api/v1/leaves/my", headers=self._auth_headers(mgr1_tok))
+        self.assertEqual(mgr1_my.status_code, 200)
+        self.assertEqual(mgr1_my.json()["total"], 1)
+
+        mgr2_team = self.client.get("/api/v1/leaves/team", headers=self._auth_headers(mgr2_tok))
+        self.assertEqual(mgr2_team.status_code, 200)
+        self.assertEqual(mgr2_team.json()["total"], 0)
+        self.assertEqual(
+            self.client.post(
+                f"/api/v1/leaves/{mgr_leave_id}/approve",
+                json={"review_comment": "Unauthorized"},
+                headers=self._auth_headers(mgr2_tok),
+            ).status_code,
+            403,
+        )
+        self.assertEqual(
+            self.client.post(
+                f"/api/v1/leaves/{mgr_leave_id}/approve",
+                json={"review_comment": "Self approve"},
+                headers=self._auth_headers(mgr1_tok),
+            ).status_code,
+            403,
+        )
+        admin_mgr_approve = self.client.post(
+            f"/api/v1/leaves/{mgr_leave_id}/approve",
+            json={"review_comment": "Admin approved manager leave"},
+            headers=self._auth_headers(admin_tok),
+        )
+        self.assertEqual(admin_mgr_approve.status_code, 200)
+        self.assertEqual(admin_mgr_approve.json()["status"], "approved")
+
+        mgr_cancel = self.client.post(
+            f"/api/v1/leaves/{mgr_leave_id}/cancel",
+            headers=self._auth_headers(mgr1_tok),
+        )
+        self.assertEqual(mgr_cancel.status_code, 200)
+        self.assertEqual(mgr_cancel.json()["status"], "cancelled")
+
 
 if __name__ == "__main__":
     unittest.main()

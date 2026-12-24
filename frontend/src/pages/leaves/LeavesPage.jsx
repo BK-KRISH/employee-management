@@ -19,13 +19,17 @@ import { LeaveDetailModal } from "../../components/leaves/LeaveDetailModal";
 import { Button } from "../../components/ui/Button";
 import { Card } from "../../components/ui/Card";
 
-export function LeavesPage() {
+export function LeavesPage({ initialScope = null }) {
   const { user, role } = useAuth();
   const toast = useToast();
 
-  const [scope, setScope] = useState(
-    role === "admin" ? "all" : role === "manager" ? "team" : "my"
-  );
+  const defaultScope =
+    initialScope || (role === "admin" ? "all" : role === "manager" ? "team" : "my");
+  const [scope, setScope] = useState(defaultScope);
+
+  useEffect(() => {
+    setScope(defaultScope);
+  }, [defaultScope]);
   const [statusFilter, setStatusFilter] = useState("");
   const [employeeFilter, setEmployeeFilter] = useState("");
   const [employees, setEmployees] = useState([]);
@@ -112,7 +116,7 @@ export function LeavesPage() {
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
             {role === "admin"
               ? "Leave Management"
-              : role === "manager"
+              : role === "manager" && scope === "team"
               ? "Leave Requests"
               : "My Leave Requests"}
           </h1>

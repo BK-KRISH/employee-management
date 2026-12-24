@@ -49,6 +49,7 @@ export function App() {
               <Route path="/projects/:id" element={<ProjectDetailPage />} />
               <Route path="/tasks" element={<TasksPage />} />
               <Route path="/leaves" element={<LeavesPage />} />
+              <Route path="/leaves/my" element={<LeavesPage initialScope="my" />} />
               <Route path="/leaves/apply" element={<ApplyLeavePage />} />
               <Route path="/profile" element={<ProfilePage />} />
             </Route>

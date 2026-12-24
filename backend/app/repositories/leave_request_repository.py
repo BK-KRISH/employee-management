@@ -8,7 +8,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.models.leave_request import LeaveRequest, LeaveStatus
-from app.models.user import User
+from app.models.user import User, UserRole
 
 
 class LeaveRequestRepository:
@@ -72,6 +72,7 @@ class LeaveRequestRepository:
         """Return paginated leave requests for employees reporting to manager_id."""
         filters: list[Any] = [
             User.reporting_manager_id == manager_id,
+            User.role == UserRole.EMPLOYEE,
             LeaveRequest.employee_id != manager_id,
         ]
         if status is not None:
