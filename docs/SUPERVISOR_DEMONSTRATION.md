@@ -216,9 +216,20 @@ Current `ats_portal` state verified on `2026-12-24`:
 
 ---
 
-## 15. Future DevOps Roadmap (Phase 2 — Pending Supervisor Approval)
+## 15. Implemented Continuous Integration (Branch `v.2.0`)
+
+Continuous Integration is implemented in `.github/workflows/ci.yml` (**`ATS v2.0 CI`**) for `push` and `pull_request` events targeting branch `v.2.0`, using least-privilege `contents: read` permissions and parallel independent jobs on `ubuntu-latest`:
+
+- **`backend-ci` (`backend/`)**: Python `3.14`, `pip install -r requirements.txt`, `pip-audit -r requirements.txt`, `python -m compileall -q app tests`, and `pytest -v` (isolated SQLite in-memory test suites; no PostgreSQL service in CI).
+- **`frontend-ci` (`frontend/`)**: Node.js `22`, `npm ci`, `npm audit --audit-level=high`, and `npm run build` (`vite build`).
+
+Vulnerability findings at the configured thresholds fail the workflow. Note that Continuous Deployment (CD), Docker, AWS deployment, PostgreSQL CI integration tests, and frontend unit tests are not part of this workflow.
+
+---
+
+## 16. Future DevOps Roadmap (Remaining Phase 2 Items — Pending Supervisor Approval)
 
 1. Containerize `frontend/` and `backend/` with multi-stage `Dockerfile`s and local `docker-compose.yml`.
-2. Add CI pipeline (GitHub Actions / Jenkins) running `pytest`, `vite build`, and lint/security checks.
-3. Provision AWS infrastructure (ECS/EC2, RDS PostgreSQL, Secrets Manager, ALB/HTTPS) via Terraform & Ansible.
+2. Add optional code linting/formatting (`ruff`, `eslint`), coverage reporting, and locked backend dependencies (`requirements.lock`).
+3. Provision AWS infrastructure (ECS/EC2, RDS PostgreSQL, Secrets Manager, ALB/HTTPS) via Terraform & Ansible, and add Continuous Deployment (CD).
 4. Enable production HTTPS cookie flags (`REFRESH_COOKIE_SECURE=true`) and restricted production CORS origins.
